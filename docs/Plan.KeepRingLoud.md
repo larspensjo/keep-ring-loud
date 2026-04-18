@@ -615,26 +615,16 @@ Deliverable:
 - a Git commit representing the generated starter app
 
 ### Step 1 — Replace the Starter UI
-Goal:
+Status:
 
-- remove “Hello World” and create the real screen shell
+- completed
 
-Actions:
+Result:
 
-1. inspect `MainActivity.kt`
-2. inspect `activity_main.xml`
-3. replace starter label/text with:
-   - title
-   - explanation text
-   - enable-monitoring toggle
-   - run-check-now button
-   - status labels
-4. keep all values as placeholders for now
-5. build and run on the phone
-
-Deliverable:
-
-- the app shows the intended one-screen shell
+- the starter “Hello World” UI has been replaced with the intended one-screen shell
+- `activity_main.xml` now contains the title, explanation text, enable-monitoring toggle, run-check-now button, and placeholder status labels
+- placeholder values are still hardcoded for now, which is correct until step 2 moves them into resources
+- the project builds successfully after the UI replacement
 
 ### Step 2 — Add String Resources
 Goal:
@@ -789,10 +779,10 @@ Deliverable:
 
 Given the current state of the project, do exactly this next:
 
-1. commit the clean “hello world runs on phone” baseline
-2. replace the starter UI in `MainActivity.kt` and `activity_main.xml`
-3. build and run again
-4. commit the basic UI shell
+1. commit the basic UI shell
+2. move the visible UI text into `res/values/strings.xml`
+3. add Swedish translations in `res/values-sv/strings.xml`
+4. wire the layout to string resources
 5. then proceed to DataStore
 
 Do **not** add WorkManager yet.
