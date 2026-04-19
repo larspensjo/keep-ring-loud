@@ -18,7 +18,7 @@
             android:id="@+id/titleText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Keep Ring Loud"
+            android:text="@string/main_title"
             android:textAppearance="?attr/textAppearanceHeadlineMedium"
             android:textStyle="bold" />
 
@@ -27,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="The app checks the ringtone volume at regular intervals and restores it if it has become too low."
+            android:text="@string/main_description"
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
@@ -36,14 +36,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:checked="false"
-            android:text="Enable monitoring" />
+            android:text="@string/enable_monitoring" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/runCheckNowButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Run check now" />
+            android:text="@string/run_check_now" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/statusCard"
@@ -62,7 +62,7 @@
                     android:id="@+id/statusTitleText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Status"
+                    android:text="@string/status_title"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textStyle="bold" />
 
@@ -71,7 +71,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Monitoring: Off"
+                    android:text="@string/monitoring_off"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                 <TextView
@@ -79,7 +79,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Last check: Not run yet"
+                    android:text="@string/last_check_not_run"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
 
                 <TextView
@@ -87,7 +87,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Last action: No checks yet"
+                    android:text="@string/last_action_no_checks"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
 
             </LinearLayout>

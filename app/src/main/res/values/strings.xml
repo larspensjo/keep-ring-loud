@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Keep Ring Loud</string>
+    <string name="main_title">Keep Ring Loud</string>
+    <string name="main_description">The app checks the ringtone volume at regular intervals and restores it if it has become too low.</string>
+    <string name="enable_monitoring">Enable monitoring</string>
+    <string name="run_check_now">Run check now</string>
+    <string name="status_title">Status</string>
+    <string name="monitoring_off">Monitoring: Off</string>
+    <string name="last_check_not_run">Last check: Not run yet</string>
+    <string name="last_action_no_checks">Last action: No checks yet</string>
 </resources>
