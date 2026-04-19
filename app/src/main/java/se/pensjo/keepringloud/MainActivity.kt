@@ -17,14 +17,16 @@ import kotlinx.coroutines.launch
 import se.pensjo.keepringloud.data.AppSettings
 import se.pensjo.keepringloud.data.SettingsRepository
 import se.pensjo.keepringloud.domain.AndroidAudioGateway
-import se.pensjo.keepringloud.domain.GuardResult
 import se.pensjo.keepringloud.domain.VolumeEnforcer
+import se.pensjo.keepringloud.domain.toActionCode
+import se.pensjo.keepringloud.work.WorkScheduler
 import java.text.DateFormat
 import java.util.Date
 
 class MainActivity : AppCompatActivity() {
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var volumeEnforcer: VolumeEnforcer
+    private lateinit var workScheduler: WorkScheduler
     private lateinit var enableMonitoringSwitch: SwitchMaterial
     private lateinit var runCheckNowButton: MaterialButton
     private lateinit var monitoringLabelText: TextView
@@ -43,6 +45,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         settingsRepository = SettingsRepository(applicationContext)
         volumeEnforcer = VolumeEnforcer(AndroidAudioGateway(applicationContext))
+        workScheduler = WorkScheduler(applicationContext)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -65,8 +68,19 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                settingsRepository.settings.collect(::renderSettings)
+                settingsRepository.settings.collect { settings ->
+                    syncMonitoringState(settings.enabled)
+                    renderSettings(settings)
+                }
             }
+        }
+    }
+
+    private fun syncMonitoringState(enabled: Boolean) {
+        if (enabled) {
+            workScheduler.scheduleMonitoring()
+        } else {
+            workScheduler.cancelMonitoring()
         }
     }
 
@@ -122,7 +136,7 @@ class MainActivity : AppCompatActivity() {
                 Log.i(TAG, "Manual ring volume check result: $result")
                 settingsRepository.updateRunStatus(
                     lastRunAtEpochMillis = System.currentTimeMillis(),
-                    lastActionCode = actionCodeForResult(result)
+                    lastActionCode = result.toActionCode()
                 )
             } finally {
                 setManualCheckRunning(false)
@@ -133,14 +147,6 @@ class MainActivity : AppCompatActivity() {
     private fun setManualCheckRunning(isRunning: Boolean) {
         isManualCheckRunning = isRunning
         runCheckNowButton.isEnabled = !isRunning
-    }
-
-    private fun actionCodeForResult(result: GuardResult): String {
-        return when (result) {
-            is GuardResult.NoChange -> AppSettings.ACTION_NO_CHANGE
-            is GuardResult.VolumeRestored -> AppSettings.ACTION_RESTORED
-            is GuardResult.Error -> AppSettings.ACTION_ERROR
-        }
     }
 
     companion object {
