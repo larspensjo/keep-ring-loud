@@ -5,7 +5,15 @@
     <string name="enable_monitoring">Aktivera övervakning</string>
     <string name="run_check_now">Kör kontroll nu</string>
     <string name="status_title">Status</string>
-    <string name="monitoring_off">Övervakning: Av</string>
-    <string name="last_check_not_run">Senaste kontroll: Inte körd ännu</string>
-    <string name="last_action_no_checks">Senaste åtgärd: Inga kontroller ännu</string>
+    <string name="monitoring_label">Övervakning: %1$s</string>
+    <string name="monitoring_state_on">På</string>
+    <string name="monitoring_state_off">Av</string>
+    <string name="last_check_label">Senaste kontroll: %1$s</string>
+    <string name="last_check_value_not_run">Inte körd ännu</string>
+    <string name="last_action_label">Senaste åtgärd: %1$s</string>
+    <string name="last_action_value_no_checks">Inga kontroller ännu</string>
+    <string name="last_action_restored">Återställde volymen</string>
+    <string name="last_action_no_change">Ingen ändring</string>
+    <string name="last_action_error">Fel</string>
+    <string name="last_action_unknown">Okänd</string>
 </resources>

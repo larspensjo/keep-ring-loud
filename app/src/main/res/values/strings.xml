@@ -5,7 +5,15 @@
     <string name="enable_monitoring">Enable monitoring</string>
     <string name="run_check_now">Run check now</string>
     <string name="status_title">Status</string>
-    <string name="monitoring_off">Monitoring: Off</string>
-    <string name="last_check_not_run">Last check: Not run yet</string>
-    <string name="last_action_no_checks">Last action: No checks yet</string>
+    <string name="monitoring_label">Monitoring: %1$s</string>
+    <string name="monitoring_state_on">On</string>
+    <string name="monitoring_state_off">Off</string>
+    <string name="last_check_label">Last check: %1$s</string>
+    <string name="last_check_value_not_run">Not run yet</string>
+    <string name="last_action_label">Last action: %1$s</string>
+    <string name="last_action_value_no_checks">No checks yet</string>
+    <string name="last_action_restored">Restored volume</string>
+    <string name="last_action_no_change">No change</string>
+    <string name="last_action_error">Error</string>
+    <string name="last_action_unknown">Unknown</string>
 </resources>
