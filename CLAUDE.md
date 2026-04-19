@@ -1,31 +1,45 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Android Studio / Gradle Android projects.
 
-## Project
+## Working Rules
 
-**Keep Ring Loud** — an Android app (applicationId `se.pensjo.keepringloud`) that periodically checks the ringtone volume and restores it when it has been lowered. Version 1 is intentionally minimal: one screen, one toggle, one manual button, one periodic worker. Development is on Windows with Android Studio + VS Code; primary test device is a real Samsung phone.
+- Follow the existing project structure and conventions.
 
-See [docs/Plan.KeepRingLoud.md](docs/Plan.KeepRingLoud.md) for the full product plan, phased milestones, and explicit non-goals. Treat the plan as the source of truth for scope — do not add features listed under "Non-Goals for Version 1" (widgets, QS tile, DnD handling, ringer-mode manipulation, Samsung-specific hacks, telemetry, accounts, ads).
+## Gradle
 
-## Current State vs. Target Architecture
+- Use the Gradle wrapper from the repo root.
+- Prefer `./gradlew` in bash and `.\gradlew.bat` in PowerShell.
+- Run `:app:assembleDebug` after meaningful changes to Kotlin, XML, resources, manifest, or Gradle files.
+- If verification could not be run, say so explicitly.
 
-The repository is currently at **Phase 0/1** of the plan: a freshly generated Android Studio project with a single empty `MainActivity` + `activity_main.xml` using AppCompat + ConstraintLayout (classic Views). The target architecture in the plan is Jetpack Compose + WorkManager + DataStore with packages `ui/`, `domain/`, `data/`, `work/` — **none of that exists yet**. When implementing, follow the phase order in the plan (UI skeleton → DataStore → `VolumeEnforcer` → `VolumeGuardWorker` + `WorkScheduler`), and keep `VolumeEnforcer` UI-agnostic so the scheduler can later be swapped for a foreground service if Android tightens background audio rules.
+Common commands:
 
-## Build Commands
+- `./gradlew :app:assembleDebug`
+- `./gradlew :app:testDebugUnitTest`
+- `./gradlew :app:lintDebug`
+- `./gradlew :app:installDebug`
 
-Gradle wrapper is committed. From repo root (bash on Windows — use `./gradlew`, not `gradlew.bat`):
+## PowerShell
 
-- Build debug APK: `./gradlew :app:assembleDebug`
-- Install on connected device: `./gradlew :app:installDebug`
-- Unit tests (JVM): `./gradlew :app:testDebugUnitTest`
-- Single unit test: `./gradlew :app:testDebugUnitTest --tests "se.pensjo.keepringloud.ClassName.methodName"`
-- Instrumented tests (needs device/emulator): `./gradlew :app:connectedDebugAndroidTest`
-- Lint: `./gradlew :app:lintDebug`
-- Clean: `./gradlew clean`
+If `JAVA_HOME` is not already configured, use Android Studio's bundled JDK:
 
-## Toolchain
+```powershell
+$env:JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'
+$env:Path="$env:JAVA_HOME\\bin;$env:Path"
+$env:GRADLE_USER_HOME=(Join-Path (Get-Location) '.gradle-user-home')
+.\gradlew.bat :app:assembleDebug
+```
 
-- Kotlin, AGP `9.1.1`, Java 11 source/target, `minSdk = 30`, `targetSdk = 36`, `compileSdk = 36.1`.
-- Dependency versions are centralised in [gradle/libs.versions.toml](gradle/libs.versions.toml) — add new libs there via the version catalog, not inline in `build.gradle.kts`.
-- `local.properties` holds the local Android SDK path and is git-ignored; never commit it.
+Cleanup after the build if you used a repo-local Gradle cache:
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'
+$env:Path="$env:JAVA_HOME\\bin;$env:Path"
+$env:GRADLE_USER_HOME=(Join-Path (Get-Location) '.gradle-user-home')
+.\gradlew.bat --stop
+Start-Sleep -Seconds 5
+if (Test-Path '.gradle-user-home') {
+    Remove-Item -LiteralPath (Resolve-Path '.gradle-user-home') -Recurse -Force
+}
+```
