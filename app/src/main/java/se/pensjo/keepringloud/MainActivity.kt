@@ -1,6 +1,7 @@
 package se.pensjo.keepringloud
 
 import android.os.Bundle
+import android.util.Log
 import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -15,16 +16,21 @@ import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.launch
 import se.pensjo.keepringloud.data.AppSettings
 import se.pensjo.keepringloud.data.SettingsRepository
+import se.pensjo.keepringloud.domain.AndroidAudioGateway
+import se.pensjo.keepringloud.domain.GuardResult
+import se.pensjo.keepringloud.domain.VolumeEnforcer
 import java.text.DateFormat
 import java.util.Date
 
 class MainActivity : AppCompatActivity() {
     private lateinit var settingsRepository: SettingsRepository
+    private lateinit var volumeEnforcer: VolumeEnforcer
     private lateinit var enableMonitoringSwitch: SwitchMaterial
     private lateinit var runCheckNowButton: MaterialButton
     private lateinit var monitoringLabelText: TextView
     private lateinit var lastCheckLabelText: TextView
     private lateinit var lastActionLabelText: TextView
+    private var isManualCheckRunning: Boolean = false
 
     private val enableMonitoringChangedListener =
         CompoundButton.OnCheckedChangeListener { _, isChecked ->
@@ -36,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsRepository = SettingsRepository(applicationContext)
+        volumeEnforcer = VolumeEnforcer(AndroidAudioGateway(applicationContext))
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -51,7 +58,9 @@ class MainActivity : AppCompatActivity() {
         lastActionLabelText = findViewById(R.id.lastActionLabelText)
 
         enableMonitoringSwitch.setOnCheckedChangeListener(enableMonitoringChangedListener)
-        runCheckNowButton.isEnabled = false
+        runCheckNowButton.setOnClickListener {
+            runManualCheck()
+        }
         renderSettings(AppSettings())
 
         lifecycleScope.launch {
@@ -67,6 +76,7 @@ class MainActivity : AppCompatActivity() {
             enableMonitoringSwitch.isChecked = settings.enabled
             enableMonitoringSwitch.setOnCheckedChangeListener(enableMonitoringChangedListener)
         }
+        runCheckNowButton.isEnabled = !isManualCheckRunning
 
         val monitoringState = getString(
             if (settings.enabled) R.string.monitoring_state_on else R.string.monitoring_state_off
@@ -98,5 +108,42 @@ class MainActivity : AppCompatActivity() {
             else -> R.string.last_action_unknown
         }
         return getString(labelResId)
+    }
+
+    private fun runManualCheck() {
+        if (isManualCheckRunning) {
+            return
+        }
+
+        lifecycleScope.launch {
+            setManualCheckRunning(true)
+            try {
+                val result = volumeEnforcer.enforce()
+                Log.i(TAG, "Manual ring volume check result: $result")
+                settingsRepository.updateRunStatus(
+                    lastRunAtEpochMillis = System.currentTimeMillis(),
+                    lastActionCode = actionCodeForResult(result)
+                )
+            } finally {
+                setManualCheckRunning(false)
+            }
+        }
+    }
+
+    private fun setManualCheckRunning(isRunning: Boolean) {
+        isManualCheckRunning = isRunning
+        runCheckNowButton.isEnabled = !isRunning
+    }
+
+    private fun actionCodeForResult(result: GuardResult): String {
+        return when (result) {
+            is GuardResult.NoChange -> AppSettings.ACTION_NO_CHANGE
+            is GuardResult.VolumeRestored -> AppSettings.ACTION_RESTORED
+            is GuardResult.Error -> AppSettings.ACTION_ERROR
+        }
+    }
+
+    companion object {
+        private const val TAG = "MainActivity"
     }
 }

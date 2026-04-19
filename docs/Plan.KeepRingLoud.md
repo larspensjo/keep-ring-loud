@@ -600,87 +600,42 @@ Keep logs simple and suitable for Logcat. Avoid building a custom logging framew
 This section is now updated to match the current situation.
 
 ### Step 0 — Commit the Clean Baseline
-Goal:
+Completed placeholder:
 
-- preserve the known-good generated project before changing anything
-
-Actions:
-
-1. verify the app still launches on the phone
-2. add the English plan file under `docs/`
-3. commit the clean baseline
-
-Deliverable:
-
-- a Git commit representing the generated starter app
+- the generated Android starter project was verified as a clean working baseline
+- the plan file was added under `docs/`
+- the baseline was preserved in Git before feature work continued
 
 ### Step 1 — Replace the Starter UI
-Status:
+Completed placeholder:
 
-- completed
-
-Result:
-
-- the starter “Hello World” UI has been replaced with the intended one-screen shell
-- `activity_main.xml` now contains the title, explanation text, enable-monitoring toggle, run-check-now button, and placeholder status labels
-- placeholder values are still hardcoded for now, which is correct until step 2 moves them into resources
-- the project builds successfully after the UI replacement
+- the starter UI was replaced with the one-screen app shell
+- the layout now contains the title, explanation text, enable toggle, manual-check button, and status section
+- the app built successfully after the UI replacement
 
 ### Step 2 — Add String Resources
-Goal:
+Completed placeholder:
 
-- move visible text out of hardcoded layout values
-
-Actions:
-
-1. define English strings in `res/values/strings.xml`
-2. define Swedish strings in `res/values-sv/strings.xml`
-3. wire layout to string resources
-
-Deliverable:
-
-- the UI text comes from resources, ready for localization
+- visible UI text was moved into string resources
+- English strings were added in `res/values/strings.xml`
+- Swedish strings were added in `res/values-sv/strings.xml`
+- the layout now reads user-facing text from resources
 
 ### Step 3 — Add Settings Persistence with DataStore
-Goal:
+Completed placeholder:
 
-- persist enabled state and status
-
-Actions:
-
-1. add DataStore Preferences dependency
-2. create `AppSettings.kt`
-3. create `SettingsRepository.kt`
-4. expose one `Flow<AppSettings>`
-5. store:
-   - enabled
-   - last run time
-   - last action code
-6. connect UI controls to repository
-7. verify app restart preserves state
-
-Deliverable:
-
-- toggle state survives restart
+- DataStore Preferences was added for app settings persistence
+- `AppSettings.kt` and `SettingsRepository.kt` were introduced
+- one `Flow<AppSettings>` now drives the stored enabled state and last-run status
+- the UI toggle is connected to the repository and survives app restart
 
 ### Step 4 — Add Manual Check Logic
-Goal:
+Completed placeholder:
 
-- prove the core feature before adding background scheduling
-
-Actions:
-
-1. create `AudioGateway`
-2. create `AndroidAudioGateway`
-3. create `GuardResult`
-4. create `VolumeEnforcer`
-5. make the button trigger manual enforcement
-6. update repository with result
-7. display result in UI
-
-Deliverable:
-
-- pressing “Run check now” performs a real ringtone correction or controlled error
+- `AudioGateway`, `AndroidAudioGateway`, `GuardResult`, and `VolumeEnforcer` were added
+- the `Run check now` button now performs real ringtone enforcement
+- manual checks persist the last run time and action code through `SettingsRepository`
+- the status UI reflects restored volume, no change, or controlled error results
 
 ### Step 5 — Add Focused Unit Tests
 Goal:
