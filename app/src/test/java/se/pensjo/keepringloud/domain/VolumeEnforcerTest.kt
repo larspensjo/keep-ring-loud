@@ -54,6 +54,23 @@ class VolumeEnforcerTest {
         assertNull(audioGateway.lastSetRingVolume)
     }
 
+    @Test
+    fun enforce_returnsSilentModeMessageWhenGatewayThrowsSecurityException() {
+        val audioGateway = FakeAudioGateway(
+            currentRingVolume = 2,
+            maxRingVolume = 7,
+            exceptionToThrow = SecurityException("Notification policy access denied")
+        )
+
+        val result = VolumeEnforcer(audioGateway).enforce()
+
+        assertEquals(
+            GuardResult.Error("Phone is on silent or vibrate"),
+            result
+        )
+        assertNull(audioGateway.lastSetRingVolume)
+    }
+
     private class FakeAudioGateway(
         private val currentRingVolume: Int,
         private val maxRingVolume: Int,
